@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>2027 첫경력 프로젝트 · 실시간 집필 현황판</title>
+  <meta name="description" content="2027년 대학생 첫경력 프로젝트 사업계획서 집필 추진 흐름도 및 실시간 진행 현황판" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #0B2545;
+      --blue: #144B96;
+      --indigo: #312E81;
+      --sky-bg: #EAF2FC;
+      --sky-bd: #93C5FD;
+      --teal: #0F5C5F;
+      --teal-bg: #E0F2F1;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --red: #B91C1C;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --green-bd: #86EFAC;
+      --doing-bg: #EFF6FF;
+      --doing-bd: #2563EB;
+      --ink: #0A0F1A;
+      --sub: #334155;
+      --muted: #64748B;
+      --bg: #F4F7FB;
+      --white: #FFFFFF;
+      --shadow: 0 4px 16px rgba(11, 37, 69, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    /* Header Banner */
+    .hero {
+      background: linear-gradient(135deg, #0B2545 0%, #143B70 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 8px 24px rgba(11, 37, 69, 0.18);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      color: #BFDBFE;
+      letter-spacing: -0.01em;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ECFDF5;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    .live-pill.offline .live-dot {
+      background: #FBBF24;
+      animation: none;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Progress & D-Day Dashboard */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .progress-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .current-stage {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FEF08A;
+    }
+    .progress-pct {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .bar-track {
+      height: 11px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8 0%, #4ADE80 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .dday-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .dday-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .dday-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #DBEAFE;
+    }
+    .dday-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 2px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--sub);
+      padding: 0 2px;
+    }
+    .toolbar-tip { font-weight: 700; color: var(--navy); }
+    .refresh-btn {
+      border: 1.5px solid #CBD5E1;
+      background: var(--white);
+      color: var(--navy);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .refresh-btn:active { transform: scale(0.97); }
+
+    /* Column Titles (desktop) */
+    .col-headers {
+      display: none;
+    }
+    @media (min-width: 760px) {
+      .hero h1 { font-size: 28px; }
+      .col-headers {
+        display: grid;
+        grid-template-columns: 1.75fr 44px 1fr;
+        align-items: center;
+        margin: 4px 0 10px;
+      }
+      .col-head-title {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--navy);
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--navy);
+      }
+    }
+
+    /* Flow Row Layout */
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .h-arrow {
+      display: none;
+    }
+    @media (min-width: 760px) {
+      .flow-row {
+        grid-template-columns: 1.75fr 44px 1fr;
+        gap: 0;
+      }
+      .h-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--blue);
+        user-select: none;
+      }
+      .h-arrow.teal { color: var(--teal); font-size: 30px; }
+      .h-arrow.indigo { color: var(--indigo); }
+      .h-arrow.amber { color: var(--amber); }
+      .h-arrow.navy { color: var(--navy); }
+    }
+
+    .v-arrow {
+      display: grid;
+      grid-template-columns: 1fr;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1;
+      padding: 6px 0;
+      user-select: none;
+    }
+    .v-arrow.red { color: var(--red); }
+    @media (min-width: 760px) {
+      .v-arrow {
+        grid-template-columns: 1.75fr 44px 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 2.2px solid var(--blue);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(11, 37, 69, 0.13); }
+    .card.clickable:active { transform: scale(0.99); }
+
+    .card.navy { border-color: var(--navy); }
+    .card.sky { background: var(--sky-bg); border-color: var(--navy); }
+    .card.indigo { background: #EEF2FF; border-color: var(--indigo); }
+    .card.teal { background: var(--teal-bg); border-color: var(--teal); }
+    .card.amber { background: var(--amber-bg); border-color: var(--amber); }
+    .card.right-sky { background: var(--sky-bg); border-color: var(--blue); }
+
+    /* Status Overrides */
+    .card.is-done {
+      border-color: var(--green) !important;
+      background: #F2FDF5 !important;
+    }
+    .card.is-doing {
+      border-color: #2563EB !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--blue);
+      letter-spacing: 0.02em;
+    }
+    .step-pill.navy { background: var(--navy); }
+    .step-pill.indigo { background: var(--indigo); }
+    .step-pill.teal { background: var(--teal); }
+    .step-pill.red { background: var(--red); }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .card-desc {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .card-meta {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .note-tag {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink);
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge.todo {
+      background: #E2E8F0;
+      color: #334155;
+    }
+    .badge.doing {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      border: 1.5px solid #60A5FA;
+    }
+    .badge.done {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge.doing .badge-dot {
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Side Info Card */
+    .side-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+    }
+    .side-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .side-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .teal-divider {
+      width: 78%;
+      height: 2px;
+      background: var(--teal);
+      margin: 4px 0;
+    }
+
+    /* Sub-items inside STEP 3 (5 authors) & STEP 5 (2 reviews) */
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sub-item {
+      background: var(--white);
+      border: 1.8px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sub-item:hover { border-color: var(--blue); background: #F8FBFF; }
+    .sub-item:active { transform: scale(0.99); }
+    .sub-item.is-done {
+      border-color: var(--green);
+      background: #F0FDF4;
+    }
+    .sub-item.is-doing {
+      border-color: #2563EB;
+      background: #EFF6FF;
+    }
+    .sub-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .sub-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sub-who {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .sub-what {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sub-note {
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    /* Reviewers bracket card */
+    .bracket-card {
+      border-left: 8px solid var(--navy) !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rev-head {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .rev-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 8px;
+    }
+    @media (min-width: 760px) {
+      .rev-list { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .rev-list li {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .compress-pill {
+      background: var(--red);
+      color: var(--white);
+      text-align: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Final Banner Card */
+    .final-card {
+      background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
+      color: var(--white);
+      border: 2.5px solid #991B1B;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 22px rgba(185, 28, 28, 0.24);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .final-card:active { transform: scale(0.99); }
+    .final-card.is-done {
+      background: linear-gradient(135deg, #15803D 0%, #166534 100%);
+      border-color: #166534;
+      box-shadow: 0 8px 22px rgba(21, 128, 61, 0.25);
+    }
+    .final-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .final-badge-pill {
+      background: var(--white);
+      color: var(--red);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .final-card.is-done .final-badge-pill { color: var(--green); }
+    .final-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 4px 0 6px;
+    }
+    .final-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    /* Recent Activity Log */
+    .log-card {
+      margin-top: 18px;
+      background: var(--white);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .log-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 10px;
+    }
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+    }
+    .log-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #E2E8F0;
+    }
+    .log-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .log-time { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+    }
+    .modal-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+    .close-x {
+      border: none;
+      background: #F1F5F9;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--sub);
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 12px 0 7px;
+      display: block;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .st-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      background: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--sub);
+      transition: all 0.12s;
+    }
+    .st-btn.active[data-st="todo"] { border-color: #475569; background: #F1F5F9; color: #0F172A; }
+    .st-btn.active[data-st="doing"] { border-color: #2563EB; background: #DBEAFE; color: #1D4ED8; }
+    .st-btn.active[data-st="done"] { border-color: var(--green); background: var(--green); color: #FFFFFF; }
+
+    .who-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .note-input {
+      width: 100%;
+      border: 1.8px solid #CBD5E1;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+    .note-input:focus { border-color: var(--blue); }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-cancel {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #CBD5E1;
+      background: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--sub);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-save {
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--white);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-save:disabled { opacity: 0.6; cursor: wait; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-side-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    @media (min-width: 760px) {
+      .mobile-side-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="hero-kicker">2027년 대학생 첫경력 프로젝트 · 동신대학교</span>
+        <span class="live-pill" id="livePill"><span class="live-dot"></span><span id="liveText">실시간 연결 중...</span></span>
+      </div>
+      <h1>집필 추진 흐름도 (실시간 현황)</h1>
+
+      <div class="summary-grid">
+        <div class="progress-box">
+          <div class="progress-head">
+            <span class="current-stage" id="currentStage">현재 상태 불러오는 중...</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="progressBar"></div></div>
+        </div>
+        <div class="dday-row">
+          <div class="dday-card">
+            <div class="dday-label">1차 최종본 (1/8)</div>
+            <div class="dday-val" id="dday1">-</div>
+          </div>
+          <div class="dday-card">
+            <div class="dday-label">최종본 (1/15)</div>
+            <div class="dday-val" id="dday2">-</div>
+          </div>
+          <div class="dday-card">
+            <div class="dday-label">사전접수 권장 (1/21)</div>
+            <div class="dday-val" id="dday3">-</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <span class="toolbar-tip">항목을 누르면 누구나 진행 상태(대기·진행 중·완료)와 메모를 실시간 업데이트할 수 있습니다.</span>
+      <button class="refresh-btn" id="refreshBtn" type="button">새로고침</button>
+    </div>
+
+    <div class="col-headers">
+      <div class="col-head-title">집필 추진 단계</div>
+      <div></div>
+      <div class="col-head-title">담당 · 지원 · 확인</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="flow-row">
+      <div class="card clickable" id="card-step1" data-id="step1">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-pill">STEP 1</span>
+            <span class="card-title">기본틀 작성</span>
+          </div>
+          <span class="badge todo" id="badge-step1"></span>
+        </div>
+        <div class="card-desc">공식 양식(붙임 2) 기준 기본 뼈대 구성</div>
+        <div class="card-meta" id="meta-step1"></div>
+      </div>
+      <div class="h-arrow">→</div>
+      <div class="card right-sky side-center clickable" data-id="step1">
+        <div class="side-name">배세현 P</div>
+        <div class="side-sub">기본틀 초안 제작</div>
+      </div>
+    </div>
+
+    <div class="v-arrow"><div>↓</div><div></div><div style="color:#144B96;">↓</div></div>
+
+    <!-- STEP 2 -->
+    <div class="flow-row">
+      <div class="card clickable" id="card-step2" data-id="step2">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-pill">STEP 2</span>
+            <span class="card-title">한글 틀 재정비</span>
+          </div>
+          <span class="badge todo" id="badge-step2"></span>
+        </div>
+        <div class="card-desc">전체 서식 통일 · 글자체 · 글자 크기 정비</div>
+        <div class="card-meta" id="meta-step2"></div>
+      </div>
+      <div class="h-arrow indigo">↔</div>
+      <div class="card indigo side-center clickable" data-id="step2">
+        <span class="step-pill indigo" style="font-size:14px;padding:5px 16px;">문형주 P</span>
+        <div class="side-sub" style="color:#312E81;font-size:15px;margin-top:4px;">글자체 · 크기 통일</div>
+        <div class="side-sub" style="font-size:12.5px;">(공통 양식 확정)</div>
+      </div>
+    </div>
+
+    <div class="v-arrow"><div>↓</div><div></div><div></div></div>
+
+    <!-- STEP 3 -->
+    <div class="flow-row">
+      <div class="card sky" id="card-step3-wrap">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-pill navy">STEP 3</span>
+            <span class="card-title">파트별 작성</span>
+          </div>
+          <span class="badge todo" id="badge-step3-agg"></span>
+        </div>
+        <div class="sub-list">
+          <div class="sub-item" id="sub-part_lim" data-id="part_lim">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who">임순호 P</span><span class="sub-what">표지·개요·성과지표·2장</span></div>
+              <div class="sub-note" id="note-part_lim"></div>
+            </div>
+            <span class="badge todo" id="badge-part_lim"></span>
+          </div>
+          <div class="sub-item" id="sub-part_bae" data-id="part_bae">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who">배세현 P</span><span class="sub-what">1장·4장·전체 원고 통합</span></div>
+              <div class="sub-note" id="note-part_bae"></div>
+            </div>
+            <span class="badge todo" id="badge-part_bae"></span>
+          </div>
+          <div class="sub-item" id="sub-part_jwa" data-id="part_jwa">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who">좌민탁 P</span><span class="sub-what">3장·[붙임 1] 기관 DB</span></div>
+              <div class="sub-note" id="note-part_jwa"></div>
+            </div>
+            <span class="badge todo" id="badge-part_jwa"></span>
+          </div>
+          <div class="sub-item" id="sub-part_moon" data-id="part_moon">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who">문형주 P</span><span class="sub-what">5장·6장·8장</span></div>
+              <div class="sub-note" id="note-part_moon"></div>
+            </div>
+            <span class="badge todo" id="badge-part_moon"></span>
+          </div>
+          <div class="sub-item" id="sub-part_baek" data-id="part_baek">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who">백유영 P</span><span class="sub-what">7장 예산 편성</span></div>
+              <div class="sub-note" id="note-part_baek"></div>
+            </div>
+            <span class="badge todo" id="badge-part_baek"></span>
+          </div>
+        </div>
+      </div>
+      <div class="h-arrow teal">←</div>
+      <div class="card teal side-center clickable" id="card-req_data" data-id="req_data">
+        <span class="badge todo" id="badge-req_data" style="margin-bottom:4px;"></span>
+        <div class="side-name" style="color:#0F5C5F;font-size:22px;">정연석</div>
+        <div class="teal-divider"></div>
+        <div class="side-name" style="font-size:18px;">자료 요청</div>
+        <span class="step-pill teal" style="margin-top:4px;font-size:13px;padding:6px 14px;">기초 · 증빙자료</span>
+        <div class="card-meta" id="meta-req_data" style="justify-content:center;"></div>
+      </div>
+    </div>
+
+    <div class="v-arrow"><div>↓</div><div></div><div></div></div>
+
+    <!-- STEP 4 -->
+    <div class="flow-row">
+      <div class="card navy clickable" id="card-step4" data-id="step4">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-pill navy">STEP 4</span>
+            <span class="card-title">1월 8일 (금)</span>
+          </div>
+          <span class="badge todo" id="badge-step4"></span>
+        </div>
+        <div class="card-desc">파트별 원고 · 증빙자료 1차 취합 마감</div>
+        <div class="card-meta" id="meta-step4"></div>
+      </div>
+      <div class="h-arrow amber">→</div>
+      <div class="card amber side-center clickable" data-id="step4">
+        <div class="side-name" style="color:#78350F;font-size:21px;">1차 최종본</div>
+        <div class="side-sub" style="color:#92400E;">전체 초안 1차 완성</div>
+      </div>
+    </div>
+
+    <div class="v-arrow"><div>↓</div><div></div><div></div></div>
+
+    <!-- STEP 5 -->
+    <div class="flow-row">
+      <div class="card" id="card-step5-wrap">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-pill">STEP 5</span>
+            <span class="card-title">집중 윤독 (1·2차)</span>
+          </div>
+          <span class="badge todo" id="badge-step5-agg"></span>
+        </div>
+        <div class="sub-list">
+          <div class="sub-item" id="sub-review1" data-id="review1">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who" style="color:#0B2545;">1월 11일 (월)</span><span class="sub-what" style="color:#144B96;">1차 윤독 · 논리·수치</span></div>
+              <div class="sub-note" id="note-review1"></div>
+            </div>
+            <span class="badge todo" id="badge-review1"></span>
+          </div>
+          <div class="sub-item" id="sub-review2" data-id="review2">
+            <div class="sub-left">
+              <div class="sub-main"><span class="sub-who" style="color:#0B2545;">1월 13일 (수)</span><span class="sub-what" style="color:#144B96;">2차 윤독 · 문장·보완</span></div>
+              <div class="sub-note" id="note-review2"></div>
+            </div>
+            <span class="badge todo" id="badge-review2"></span>
+          </div>
+        </div>
+      </div>
+      <div class="h-arrow navy">↔</div>
+      <div class="card navy bracket-card">
+        <div>
+          <div class="rev-head">윤독 참여 (6인)</div>
+          <ul class="rev-list">
+            <li>· 양일승 처장님</li>
+            <li>· 임순호 P</li>
+            <li>· 배세현 P</li>
+            <li>· 문형주 P</li>
+            <li>· 좌민탁 P</li>
+            <li>· 백유영 P</li>
+          </ul>
+        </div>
+        <div class="compress-pill">원고 다듬기 · 압축 ↓</div>
+      </div>
+    </div>
+
+    <div class="v-arrow red"><div>↓</div><div></div><div>↓</div></div>
+
+    <!-- FINAL -->
+    <div class="final-card" id="card-final" data-id="final">
+      <div class="final-top">
+        <span class="final-badge-pill">FINAL</span>
+        <span class="badge todo" id="badge-final"></span>
+      </div>
+      <div class="final-title">1월 15일 (금) 최종본 완성</div>
+      <div class="final-sub">1·2차 윤독 · 압축 완료 → K-PASS 접수 (1.18.~22., 1.21. 사전접수 권장)</div>
+      <div class="card-meta" id="meta-final" style="color:rgba(255,255,255,0.92);"></div>
+    </div>
+
+    <!-- Recent Log -->
+    <section class="log-card">
+      <h2 class="log-title">최근 업데이트 기록</h2>
+      <ul class="log-list" id="logList">
+        <li><span>기록을 불러오는 중입니다...</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="modalTitle">상태 변경</h3>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <button class="close-x" id="modalClose" type="button" aria-label="닫기">×</button>
+      </div>
+
+      <label class="field-label">진행 상태 선택</label>
+      <div class="status-grid">
+        <button type="button" class="st-btn" data-st="todo">○ 대기</button>
+        <button type="button" class="st-btn" data-st="doing">● 진행 중</button>
+        <button type="button" class="st-btn" data-st="done">✓ 완료</button>
+      </div>
+
+      <label class="field-label" for="noteInput">한 줄 메모 (선택)</label>
+      <input id="noteInput" class="note-input" type="text" maxlength="80" placeholder="예: 초안 80% 완료, 내일 오전 공유 예정" />
+
+      <label class="field-label">업데이트한 사람</label>
+      <div class="who-chips" id="whoChips">
+        <button type="button" class="chip" data-who="양일승 처장님">양일승 처장님</button>
+        <button type="button" class="chip" data-who="임순호 P">임순호 P</button>
+        <button type="button" class="chip" data-who="배세현 P">배세현 P</button>
+        <button type="button" class="chip" data-who="문형주 P">문형주 P</button>
+        <button type="button" class="chip" data-who="좌민탁 P">좌민탁 P</button>
+        <button type="button" class="chip" data-who="백유영 P">백유영 P</button>
+        <button type="button" class="chip" data-who="정연석">정연석</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelBtn">취소</button>
+        <button type="button" class="btn-save" id="saveBtn">저장 (실시간 반영)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://hkjrhpwvnyqydbnonenw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_wWYXNVLI6EQPwDGBw2pZnA_VRb1J3S9";
+
+    const ITEMS = {
+      step1:     { title: "STEP 1 · 기본틀 작성", sub: "배세현 P · 공식 양식(붙임 2) 기준 기본 뼈대 구성", defaultWho: "배세현 P" },
+      step2:     { title: "STEP 2 · 한글 틀 재정비", sub: "문형주 P · 글자체·크기 통일 및 공통 양식 확정", defaultWho: "문형주 P" },
+      part_lim:  { title: "STEP 3 · 임순호 P 파트", sub: "표지 · 개요 · 성과지표 · 2장", defaultWho: "임순호 P" },
+      part_bae:  { title: "STEP 3 · 배세현 P 파트", sub: "1장 · 4장 · 전체 원고 통합", defaultWho: "배세현 P" },
+      part_jwa:  { title: "STEP 3 · 좌민탁 P 파트", sub: "3장 · [붙임 1] 기관 DB", defaultWho: "좌민탁 P" },
+      part_moon: { title: "STEP 3 · 문형주 P 파트", sub: "5장 · 6장 · 8장", defaultWho: "문형주 P" },
+      part_baek: { title: "STEP 3 · 백유영 P 파트", sub: "7장 예산 편성", defaultWho: "백유영 P" },
+      req_data:  { title: "자료 요청 · 정연석", sub: "기초자료 및 증빙자료 취합 지원", defaultWho: "정연석" },
+      step4:     { title: "STEP 4 · 1월 8일(금) 1차 최종본", sub: "파트별 원고 · 증빙자료 1차 취합 마감", defaultWho: "배세현 P" },
+      review1:   { title: "STEP 5 · 1월 11일(월) 1차 윤독", sub: "논리 · 수치 점검 (6인 참여)", defaultWho: "배세현 P" },
+      review2:   { title: "STEP 5 · 1월 13일(수) 2차 윤독", sub: "문장 · 보완 및 원고 압축 (6인 참여)", defaultWho: "배세현 P" },
+      final:     { title: "FINAL · 1월 15일(금) 최종본 완성", sub: "K-PASS 접수(1.18.~22., 1.21. 사전접수 권장) 준비 완료", defaultWho: "임순호 P" }
+    };
+    const ORDERED_IDS = Object.keys(ITEMS);
+    const PART_IDS = ["part_lim", "part_bae", "part_jwa", "part_moon", "part_baek"];
+    const REVIEW_IDS = ["review1", "review2"];
+
+    const stateMap = {};
+    ORDERED_IDS.forEach(id => {
+      stateMap[id] = { id, status: "todo", note: "", updated_by: "", updated_at: null };
+    });
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function statusLabel(st) {
+      if (st === "done") return "✓ 완료";
+      if (st === "doing") return "● 진행 중";
+      return "대기";
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function setDDays() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const calc = (y, m, d) => {
+        const diff = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+        if (diff > 0) return `D-${diff}`;
+        if (diff === 0) return "D-DAY";
+        return `D+${Math.abs(diff)}`;
+      };
+      document.getElementById("dday1").textContent = calc(2027, 1, 8);
+      document.getElementById("dday2").textContent = calc(2027, 1, 15);
+      document.getElementById("dday3").textContent = calc(2027, 1, 21);
+    }
+
+    function renderBadge(el, st, customText) {
+      if (!el) return;
+      el.className = `badge ${st}`;
+      if (st === "doing") {
+        el.innerHTML = `<span class="badge-dot"></span>${customText || "진행 중"}`;
+      } else {
+        el.textContent = customText || statusLabel(st);
+      }
+    }
+
+    function renderAll() {
+      // Single cards
+      ["step1", "step2", "req_data", "step4", "final"].forEach(id => {
+        const row = stateMap[id];
+        const card = document.getElementById(`card-${id}`);
+        if (card) {
+          card.classList.remove("is-done", "is-doing");
+          if (row.status === "done") card.classList.add("is-done");
+          if (row.status === "doing") card.classList.add("is-doing");
+        }
+        renderBadge(document.getElementById(`badge-${id}`), row.status);
+        const meta = document.getElementById(`meta-${id}`);
+        if (meta) {
+          const bits = [];
+          if (row.note) bits.push(`<span class="note-tag">${escapeHtml(row.note)}</span>`);
+          if (row.updated_by || row.updated_at) {
+            bits.push(`<span>${escapeHtml(row.updated_by || "")} ${fmtTime(row.updated_at)}</span>`);
+          }
+          meta.innerHTML = bits.join("");
+        }
+      });
+
+      // Sub-items (STEP 3 parts + STEP 5 reviews)
+      [...PART_IDS, ...REVIEW_IDS].forEach(id => {
+        const row = stateMap[id];
+        const el = document.getElementById(`sub-${id}`);
+        if (el) {
+          el.classList.remove("is-done", "is-doing");
+          if (row.status === "done") el.classList.add("is-done");
+          if (row.status === "doing") el.classList.add("is-doing");
+        }
+        renderBadge(document.getElementById(`badge-${id}`), row.status);
+        const noteEl = document.getElementById(`note-${id}`);
+        if (noteEl) {
+          const parts = [];
+          if (row.note) parts.push(row.note);
+          if (row.updated_at) parts.push(`${row.updated_by ? row.updated_by + " · " : ""}${fmtTime(row.updated_at)}`);
+          noteEl.textContent = parts.join(" · ");
+        }
+      });
+
+      // Aggregate STEP 3
+      const pDone = PART_IDS.filter(id => stateMap[id].status === "done").length;
+      const pDoing = PART_IDS.filter(id => stateMap[id].status === "doing").length;
+      const s3State = pDone === PART_IDS.length ? "done" : (pDone > 0 || pDoing > 0 ? "doing" : "todo");
+      renderBadge(document.getElementById("badge-step3-agg"), s3State,
+        s3State === "done" ? "✓ 5/5 완료" : (s3State === "doing" ? `진행 중 (${pDone}/5 완료)` : "대기 (0/5)"));
+      const s3Card = document.getElementById("card-step3-wrap");
+      s3Card.classList.remove("is-done", "is-doing");
+      if (s3State === "done") s3Card.classList.add("is-done");
+      else if (s3State === "doing") s3Card.classList.add("is-doing");
+
+      // Aggregate STEP 5
+      const rDone = REVIEW_IDS.filter(id => stateMap[id].status === "done").length;
+      const rDoing = REVIEW_IDS.filter(id => stateMap[id].status === "doing").length;
+      const s5State = rDone === REVIEW_IDS.length ? "done" : (rDone > 0 || rDoing > 0 ? "doing" : "todo");
+      renderBadge(document.getElementById("badge-step5-agg"), s5State,
+        s5State === "done" ? "✓ 2/2 완료" : (s5State === "doing" ? `진행 중 (${rDone}/2)` : "대기"));
+      const s5Card = document.getElementById("card-step5-wrap");
+      s5Card.classList.remove("is-done", "is-doing");
+      if (s5State === "done") s5Card.classList.add("is-done");
+      else if (s5State === "doing") s5Card.classList.add("is-doing");
+
+      // Overall progress bar (done = 1.0, doing = 0.4)
+      let score = 0;
+      let doneCount = 0;
+      let doingCount = 0;
+      ORDERED_IDS.forEach(id => {
+        if (stateMap[id].status === "done") { score += 1; doneCount++; }
+        else if (stateMap[id].status === "doing") { score += 0.4; doingCount++; }
+      });
+      const pct = Math.round((score / ORDERED_IDS.length) * 100);
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressPct").textContent = `${pct}% (${doneCount}/${ORDERED_IDS.length} 완료)`;
+
+      // Determine headline current stage
+      const doingItems = ORDERED_IDS.filter(id => stateMap[id].status === "doing");
+      let stageMsg = "";
+      if (stateMap.final.status === "done") {
+        stageMsg = "🎉 최종본 완성! K-PASS 접수 준비 완료";
+      } else if (doingItems.length > 0) {
+        const names = doingItems.slice(0, 2).map(id => ITEMS[id].title.replace(/^STEP \d+ · /, ""));
+        stageMsg = `현재 진행 중: ${names.join(", ")}${doingItems.length > 2 ? ` 외 ${doingItems.length - 2}건` : ""}`;
+      } else {
+        const nextTodo = ORDERED_IDS.find(id => stateMap[id].status === "todo");
+        stageMsg = nextTodo ? `다음 단계: ${ITEMS[nextTodo].title}` : "모든 단계 확인 완료";
+      }
+      document.getElementById("currentStage").textContent = stageMsg;
+
+      // Recent updates log
+      const logs = ORDERED_IDS
+        .map(id => stateMap[id])
+        .filter(r => r.updated_at && (r.status !== "todo" || r.note))
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+        .slice(0, 6);
+      const logUl = document.getElementById("logList");
+      if (logs.length === 0) {
+        logUl.innerHTML = "<li><span>아직 업데이트 기록이 없습니다.</span></li>";
+      } else {
+        logUl.innerHTML = logs.map(r => {
+          const info = ITEMS[r.id];
+          const memo = r.note ? ` — “${escapeHtml(r.note)}”` : "";
+          return `<li>
+            <span><strong>${escapeHtml(info.title)}</strong> → <strong>${statusLabel(r.status)}</strong>${memo}</span>
+            <span class="log-time">${escapeHtml(r.updated_by || "집필진")} · ${fmtTime(r.updated_at)}</span>
+          </li>`;
+        }).join("");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function setLiveStatus(ok, text) {
+      const pill = document.getElementById("livePill");
+      pill.classList.toggle("offline", !ok);
+      document.getElementById("liveText").textContent = text;
+    }
+
+    async function fetchAll(quiet = false) {
+      try {
+        const { data, error } = await sb.from("first_career_tracker").select("*");
+        if (error) throw error;
+        (data || []).forEach(row => {
+          if (stateMap[row.id]) stateMap[row.id] = row;
+        });
+        renderAll();
+        setLiveStatus(true, "실시간 동기화 중");
+        if (!quiet) showToast("최신 상태로 새로고침했습니다.");
+      } catch (err) {
+        console.error(err);
+        setLiveStatus(false, "연결 확인 필요");
+        if (!quiet) showToast("불러오기 실패: 잠시 후 다시 시도해 주세요.");
+      }
+    }
+
+    function subscribeRealtime() {
+      sb.channel("first-career-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "first_career_tracker" }, payload => {
+          const row = payload.new;
+          if (row && stateMap[row.id]) {
+            stateMap[row.id] = row;
+            renderAll();
+            setLiveStatus(true, "방금 실시간 갱신됨");
+          }
+        })
+        .subscribe(status => {
+          if (status === "SUBSCRIBED") setLiveStatus(true, "실시간 동기화 중");
+        });
+    }
+
+    // Modal state
+    let activeId = null;
+    let selectedStatus = "todo";
+    let selectedWho = localStorage.getItem("fc_who") || "";
+
+    function openModal(id) {
+      const info = ITEMS[id];
+      if (!info) return;
+      activeId = id;
+      const row = stateMap[id];
+      document.getElementById("modalTitle").textContent = info.title;
+      document.getElementById("modalSub").textContent = info.sub;
+      document.getElementById("noteInput").value = row.note || "";
+
+      selectedStatus = row.status || "todo";
+      selectedWho = localStorage.getItem("fc_who") || row.updated_by || info.defaultWho || "";
+
+      syncModalButtons();
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      activeId = null;
+    }
+
+    function syncModalButtons() {
+      document.querySelectorAll(".st-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.st === selectedStatus);
+      });
+      document.querySelectorAll(".chip").forEach(ch => {
+        ch.classList.toggle("active", ch.dataset.who === selectedWho);
+      });
+    }
+
+    document.querySelectorAll("[data-id]").forEach(el => {
+      el.addEventListener("click", () => openModal(el.dataset.id));
+    });
+    document.querySelectorAll(".st-btn").forEach(btn => {
+      btn.addEventListener("click", () => { selectedStatus = btn.dataset.st; syncModalButtons(); });
+    });
+    document.querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => { selectedWho = ch.dataset.who; syncModalButtons(); });
+    });
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("cancelBtn").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchAll(false));
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      if (!activeId) return;
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      const note = document.getElementById("noteInput").value.trim();
+      const who = selectedWho || ITEMS[activeId].defaultWho || "집필진";
+      localStorage.setItem("fc_who", who);
+
+      const payload = {
+        id: activeId,
+        status: selectedStatus,
+        note,
+        updated_by: who,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        const { error } = await sb.from("first_career_tracker").upsert(payload, { onConflict: "id" });
+        if (error) throw error;
+        stateMap[activeId] = payload;
+        renderAll();
+        closeModal();
+        showToast(`${ITEMS[activeId].title} → ${statusLabel(selectedStatus)} 저장됨`);
+      } catch (err) {
+        console.error(err);
+        showToast("저장 실패: 네트워크를 확인해 주세요.");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // Init
+    setDDays();
+    renderAll();
+    fetchAll(true);
+    subscribeRealtime();
+    setInterval(() => fetchAll(true), 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchAll(true);
+    });
+  </script>
+</body>
+</html>
